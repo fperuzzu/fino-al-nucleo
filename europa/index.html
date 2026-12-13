@@ -259,7 +259,7 @@ window.addEventListener('error',function(e){__showErr((e.message||'errore')+(e.l
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
-{
+(function(){
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.floor(n).toLocaleString('it-IT');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1619,7 +1619,7 @@ function worldTick(dt){const t=performance.now()/1000;
 
 if(!window.__errs.length){$('#play').disabled=false;$('#play').textContent='Gioca'}
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>

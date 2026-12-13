@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--y:#ffd23f;--o:#ff5a1f;--g:#2fbf55;--b:#2f8cff;--bg:#1b0f0a;--panel:#2a1710}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 .hud{position:fixed;pointer-events:none;z-index:2}
 .pill{background:rgba(18,9,5,.74);border:3px solid rgba(0,0,0,.55);border-radius:14px;padding:6px 14px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .lil{font-family:'Lilita One',Nunito,sans-serif;font-weight:400}
@@ -52,11 +52,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;f
 .toast{font:20px 'Lilita One',sans-serif;text-shadow:0 2px 0 #000;animation:pop 2.6s forwards}
 @keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.9)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #prompt{left:50%;bottom:22%;transform:translateX(-50%);font:22px 'Lilita One',sans-serif;display:none}
-#vig0{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35))}
+#vig0{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35))}
 .fly{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:6px;border:3px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.8);z-index:3;pointer-events:none;transition:transform .6s cubic-bezier(.5,0,.8,.5),opacity .6s}
-#vig{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(255,40,0,.55));transition:opacity .25s}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .35s}
-.ov{position:fixed;inset:0;z-index:8;display:none;overflow:auto;padding:20px;background:rgba(15,7,3,.82)}
+#vig{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(255,40,0,.55));transition:opacity .25s}
+#fade{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .35s}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;display:none;overflow:auto;padding:20px;background:rgba(15,7,3,.82)}
 .ov>*{margin:auto}
 .ov.on{display:flex}
 #start{background:radial-gradient(ellipse at 75% 50%,#3a1a0c,#140904 70%)}
@@ -103,7 +103,7 @@ box-shadow:0 0 120px rgba(255,120,30,.35)}
 
 /* ---------- touch / smartphone ---------- */
 html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#tui{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
+#tui{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;display:none;pointer-events:none}
 body.touch.playing #tui{display:block}
 #stick{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.35);display:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -251,7 +251,7 @@ body.mp #mpline{display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
-{
+(function(){
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.floor(n).toLocaleString('it-IT');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -663,10 +663,10 @@ const parts=[],pg=new THREE.BoxGeometry(.11,.11,.11);
 for(let i=0;i<260;i++){const m=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({roughness:.9}));m.visible=false;scene.add(m);parts.push({m,v:new THREE.Vector3(),l:0,g:15,s:1,L:1})}
 // o: {glow, speed, life, grav, size, up, dir:[x,y,z]}
 function burst(x,y,z,color,n,spread=.6,o={}){let k=0;const c=lin(color),sp=o.speed||4;for(const p of parts){if(p.l>0)continue;
-  p.l=p.L=(o.life||.75)*(.6+Math.random()*.6);p.g=o.grav??15;p.s=(o.size||1)*(.6+Math.random()*.7);p.m.visible=true;
+  p.l=p.L=(o.life||.75)*(.6+Math.random()*.6);p.g=(o.grav!=null?o.grav:15);p.s=(o.size||1)*(.6+Math.random()*.7);p.m.visible=true;
   p.m.material.color.copy(c);p.m.material.emissive.copy(c).multiplyScalar(o.glow||.12);
   p.m.position.set(x+(Math.random()-.5)*spread,y+(Math.random()-.5)*spread,z+(Math.random()-.5)*spread);
-  p.v.set((Math.random()-.5)*sp,Math.random()*sp*(o.up??1),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];
+  p.v.set((Math.random()-.5)*sp,Math.random()*sp*((o.up!=null?o.up:1)),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];
   p.m.rotation.set(Math.random()*3,Math.random()*3,0);if(++k>=n)break}}
 // flash light + shockwave for explosions and geodes (pre-allocated: no shader recompiles)
 const boomL=new THREE.PointLight(lin(0xffb060),0,30,2);scene.add(boomL);
@@ -678,10 +678,10 @@ function flash(x,y,z,col,inten,shockCol){boomL.position.set(x,y,z);boomL.color.c
 const smokeTex=(()=>{const c=mkc(64,64),g=c.getContext('2d');for(let i=0;i<7;i++){const x=20+Math.random()*24,y=20+Math.random()*24,r=14+Math.random()*16,gr=g.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}return ctex(c,1)})();
 const smokes=[];for(let i=0;i<120;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0}));m.visible=false;scene.add(m);smokes.push({m,v:new THREE.Vector3(),l:0,L:1,s0:1,s1:2,o:.5})}
-function smoke(x,y,z,color,n,o={}){let k=0;const br=.3+.7*clamp(1-depthBlocks()/10,0,1),c=lin(color).multiplyScalar(o.lit?1:br),sp=o.speed??.6;
+function smoke(x,y,z,color,n,o={}){let k=0;const br=.3+.7*clamp(1-depthBlocks()/10,0,1),c=lin(color).multiplyScalar(o.lit?1:br),sp=(o.speed!=null?o.speed:.6);
   for(const p of smokes){if(p.l>0)continue;p.l=p.L=(o.life||1.6)*(.7+Math.random()*.6);p.s0=(o.s0||.4)*(.7+Math.random()*.6);p.s1=(o.s1||1.6)*(.7+Math.random()*.6);p.o=o.op||.5;
-    p.m.visible=true;p.m.material.color.copy(c);p.m.material.rotation=Math.random()*6;const sr=o.spread??.3;p.m.position.set(x+(Math.random()-.5)*sr,y+(Math.random()-.5)*sr,z+(Math.random()-.5)*sr);
-    p.v.set((Math.random()-.5)*sp,(Math.random()-.5)*sp+(o.rise??.4),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];if(++k>=n)break}}
+    p.m.visible=true;p.m.material.color.copy(c);p.m.material.rotation=Math.random()*6;const sr=(o.spread!=null?o.spread:.3);p.m.position.set(x+(Math.random()-.5)*sr,y+(Math.random()-.5)*sr,z+(Math.random()-.5)*sr);
+    p.v.set((Math.random()-.5)*sp,(Math.random()-.5)*sp+((o.rise!=null?o.rise:.4)),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];if(++k>=n)break}}
 
 /* ---------- dynamite ---------- */
 const bombs=[];
@@ -1147,7 +1147,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   visuals(dt);
   if(composer){if(bloom)bloom.strength=.35+.35*(1-clamp(1-depthBlocks()/10,0,1));composer.render(dt)}else{R3.setRenderTarget(null);R3.clear();R3.render(scene,cam);R3.clearDepth();R3.render(hs,hc)}}
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
