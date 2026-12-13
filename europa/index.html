@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--y:#7ff3ff;--o:#ff5a8a;--g:#2fd6a0;--b:#3b7bff;--bg:#050c18;--panel:#0d1d33}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 .hud{position:fixed;pointer-events:none;z-index:2}
 .pill{background:rgba(4,12,26,.74);border:3px solid rgba(0,0,0,.55);border-radius:14px;padding:6px 14px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .lil{font-family:'Lilita One',Nunito,sans-serif;font-weight:400}
@@ -52,11 +52,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;f
 .toast{font:20px 'Lilita One',sans-serif;text-shadow:0 2px 0 #000;animation:pop 2.6s forwards}
 @keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.9)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 #prompt{left:50%;bottom:22%;transform:translateX(-50%);font:22px 'Lilita One',sans-serif;display:none}
-#vig0{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35))}
+#vig0{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35))}
 .fly{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:6px;border:3px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.8);z-index:3;pointer-events:none;transition:transform .6s cubic-bezier(.5,0,.8,.5),opacity .6s}
-#vig{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(255,40,0,.55));transition:opacity .25s}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .35s}
-.ov{position:fixed;inset:0;z-index:8;display:none;overflow:auto;padding:20px;background:rgba(2,8,18,.84)}
+#vig{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle,transparent 45%,rgba(255,40,0,.55));transition:opacity .25s}
+#fade{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .35s}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;display:none;overflow:auto;padding:20px;background:rgba(2,8,18,.84)}
 .ov>*{margin:auto}
 .ov.on{display:flex}
 #start{background:radial-gradient(ellipse at 75% 45%,#123a63,#040a16 70%)}
@@ -99,11 +99,12 @@ box-shadow:0 0 120px rgba(90,180,255,.35)}
 #win .card{text-align:center;background:radial-gradient(circle at 50% 0,#9ff6ff,#3b7bff 40%,#1a0b4a)}
 #win h2{font-size:clamp(36px,6vw,60px);text-shadow:0 5px 0 #0b1e5a}
 #win p{font-size:18px}
+@media(max-height:520px){.earth{display:none}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.earth{max-width:240px;order:-1}#bar{display:none}#keys{display:none}}
 
 /* ---------- touch / smartphone ---------- */
 html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#tui{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
+#tui{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;display:none;pointer-events:none}
 body.touch.playing #tui{display:block}
 #stick{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.35);display:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -143,7 +144,7 @@ body.touch .btn{font-size:18px}
 .mpbox .note{width:100%;margin-top:2px}
 #mpline{font-size:13px;color:#9fe2ff;margin-top:2px;display:none;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mp #mpline{display:block}
-#uw{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse at 50% 40%,rgba(20,140,200,.12),rgba(0,40,90,.45))}
+#uw{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse at 50% 40%,rgba(20,140,200,.12),rgba(0,40,90,.45))}
 @media(prefers-reduced-motion:reduce){.toast{animation-duration:2.6s}#mark,#bagfill{transition:none}}
 </style>
 </head>
@@ -199,7 +200,7 @@ body.mp #mpline{display:block}
         <kbd>Shift</kbd><span>turbo: scava più veloce ma scalda il motore</span>
         <kbd>G</kbd><span>lancia un esplosivo (costa caro!)</span>
       </div>
-      <div class="row"><button class="btn" id="play">Gioca</button><span id="savednote" class="note" style="margin:0"></span></div>
+      <div class="row"><button class="btn" id="play" disabled>Caricamento…</button><span id="savednote" class="note" style="margin:0"></span></div>
       <div class="mpbox">
         <h3>Multigiocatore</h3>
         <input id="mpname" maxlength="14" placeholder="Il tuo nome" autocomplete="off">
@@ -241,6 +242,12 @@ body.mp #mpline{display:block}
   </div>
 </div>
 
+<script>
+window.__errs=[];
+function __showErr(m){try{if(window.__errs.indexOf(m)<0)window.__errs.push(m);var b=document.getElementById('play');if(b){b.disabled=true;b.textContent='Errore'}var n=document.getElementById('errnote');if(!n){n=document.createElement('div');n.id='errnote';n.style.cssText='margin-top:10px;padding:10px 12px;border-radius:12px;background:#5a1010;color:#fff;font:14px sans-serif;max-width:560px';var r=b&&b.parentNode;(r&&r.parentNode?r.parentNode:document.body).insertBefore(n,r?r.nextSibling:null)}
+n.textContent='Il gioco non è riuscito a partire su questo dispositivo. Fai uno screenshot di questo messaggio: '+window.__errs.join(' | ')}catch(e){}}
+window.addEventListener('error',function(e){__showErr((e.message||'errore')+(e.lineno?' (riga '+e.lineno+')':''))});
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -359,7 +366,10 @@ const THEMES=[
  fly:'pteros',flyMsg:'Uno stormo di pterosauri attraversa il cielo!',tnt:'cariche',liquid:'Sei nella lava! Salta per uscire',hot:'Troppo caldo!',quake:'Terremoto! Il vulcano brontola',geoT:'NIDO FOSSILE!',
  winT:'Hai salvato la storia!',winP:"Hai raggiunto il <b>Frammento del meteorite</b> al centro della Terra, 6.371 km sotto i dinosauri. Hai attraversato <b>tutte le epoche</b>: sei il più grande esploratore del tempo!",next:null}];
 const WKEY='abisso-europa-v1';
-const WORLD=(()=>{try{const w=(JSON.parse(localStorage.getItem(WKEY))||{}).world|0;return w>=0&&w<THEMES.length?w:0}catch(e){return 0}})();
+const MKEY='abisso-europa-mondo',skey=w=>w?WKEY+'-w'+w:WKEY;
+const WORLD=(()=>{try{let w=localStorage.getItem(MKEY);
+  if(w===null){const old=JSON.parse(localStorage.getItem(WKEY))||{};w=old.world|0;if(w>0&&w<THEMES.length){localStorage.setItem(skey(w),localStorage.getItem(WKEY));localStorage.removeItem(WKEY)}localStorage.setItem(MKEY,w)}
+  w=w|0;return w>=0&&w<THEMES.length?w:0}catch(e){return 0}})();
 const TH=THEMES[WORLD];
 /* ---------- world constants ---------- */
 const W=34,D=322,CH=8,NC=Math.ceil(D/CH);
@@ -418,7 +428,7 @@ for(const k in TH.bl){BL[k].n=TH.bl[k][0];BL[k].c=TH.bl[k][1]}
 
 /* ---------- procedural textures (64px, colour + normal + roughness + emissive) ---------- */
 function rngf(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const T=128,GUT=12,CELL=T+GUT*2,ACOL=8,AROW=3,AW=CELL*ACOL,AH=CELL*AROW;
+const T=TOUCH?64:128,GUT=TOUCH?8:12,CELL=T+GUT*2,ACOL=8,AROW=3,AW=CELL*ACOL,AH=CELL*AROW;
 function hash(i,j,s){let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s+1,1013904223))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
 const wrapi=(k,p)=>((k%p)+p)%p,wrap1=x=>x-Math.floor(x);
 function vn(u,v,p,s){const x=u*p,y=v*p,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
@@ -534,7 +544,7 @@ function get(x,y,z){if(y>=D)return 0;if(y<0)return 18;if(x<0||z<0||x>=W||z>=W)re
 const solid=b=>b!==0&&b!==10;
 
 /* ---------- state + save ---------- */
-const KEY='abisso-europa-v1';
+const KEY=skey(WORLD);
 let S,mined;
 function fresh(){S={world:WORLD,tnt:1,jet:0,money:0,drill:0,bagLv:0,shield:0,bag:{},time:0,won:false,ret:null,maxD:0,pos:null};mined=new Set()}
 fresh();gen();
@@ -963,10 +973,10 @@ const parts=[],pg=new THREE.BoxGeometry(.11,.11,.11);
 for(let i=0;i<260;i++){const m=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({roughness:.9}));m.visible=false;scene.add(m);parts.push({m,v:new THREE.Vector3(),l:0,g:15,s:1,L:1})}
 // o: {glow, speed, life, grav, size, up, dir:[x,y,z]}
 function burst(x,y,z,color,n,spread=.6,o={}){let k=0;const c=lin(color),sp=o.speed||4;for(const p of parts){if(p.l>0)continue;
-  p.l=p.L=(o.life||.75)*(.6+Math.random()*.6);p.g=o.grav??15;p.s=(o.size||1)*(.6+Math.random()*.7);p.m.visible=true;
+  p.l=p.L=(o.life||.75)*(.6+Math.random()*.6);p.g=(o.grav!=null?o.grav:15);p.s=(o.size||1)*(.6+Math.random()*.7);p.m.visible=true;
   p.m.material.color.copy(c);p.m.material.emissive.copy(c).multiplyScalar(o.glow||.12);
   p.m.position.set(x+(Math.random()-.5)*spread,y+(Math.random()-.5)*spread,z+(Math.random()-.5)*spread);
-  p.v.set((Math.random()-.5)*sp,Math.random()*sp*(o.up??1),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];
+  p.v.set((Math.random()-.5)*sp,Math.random()*sp*((o.up!=null?o.up:1)),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];
   p.m.rotation.set(Math.random()*3,Math.random()*3,0);if(++k>=n)break}}
 // flash light + shockwave for explosions and geodes (pre-allocated: no shader recompiles)
 const boomL=new THREE.PointLight(lin(0xffb060),0,30,2);scene.add(boomL);
@@ -978,10 +988,10 @@ function flash(x,y,z,col,inten,shockCol){boomL.position.set(x,y,z);boomL.color.c
 const smokeTex=(()=>{const c=mkc(64,64),g=c.getContext('2d');for(let i=0;i<7;i++){const x=20+Math.random()*24,y=20+Math.random()*24,r=14+Math.random()*16,gr=g.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}return ctex(c,1)})();
 const smokes=[];for(let i=0;i<120;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0}));m.visible=false;scene.add(m);smokes.push({m,v:new THREE.Vector3(),l:0,L:1,s0:1,s1:2,o:.5})}
-function smoke(x,y,z,color,n,o={}){let k=0;const br=.3+.7*clamp(1-depthBlocks()/10,0,1),c=lin(color).multiplyScalar(o.lit?1:br),sp=o.speed??.6;
+function smoke(x,y,z,color,n,o={}){let k=0;const br=.3+.7*clamp(1-depthBlocks()/10,0,1),c=lin(color).multiplyScalar(o.lit?1:br),sp=(o.speed!=null?o.speed:.6);
   for(const p of smokes){if(p.l>0)continue;p.l=p.L=(o.life||1.6)*(.7+Math.random()*.6);p.s0=(o.s0||.4)*(.7+Math.random()*.6);p.s1=(o.s1||1.6)*(.7+Math.random()*.6);p.o=o.op||.5;
-    p.m.visible=true;p.m.material.color.copy(c);p.m.material.rotation=Math.random()*6;const sr=o.spread??.3;p.m.position.set(x+(Math.random()-.5)*sr,y+(Math.random()-.5)*sr,z+(Math.random()-.5)*sr);
-    p.v.set((Math.random()-.5)*sp,(Math.random()-.5)*sp+(o.rise??.4),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];if(++k>=n)break}}
+    p.m.visible=true;p.m.material.color.copy(c);p.m.material.rotation=Math.random()*6;const sr=(o.spread!=null?o.spread:.3);p.m.position.set(x+(Math.random()-.5)*sr,y+(Math.random()-.5)*sr,z+(Math.random()-.5)*sr);
+    p.v.set((Math.random()-.5)*sp,(Math.random()-.5)*sp+((o.rise!=null?o.rise:.4)),(Math.random()-.5)*sp);if(o.dir)p.v.x+=o.dir[0],p.v.y+=o.dir[1],p.v.z+=o.dir[2];if(++k>=n)break}}
 
 /* ---------- dynamite ---------- */
 const bombs=[];
@@ -1536,8 +1546,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  $('#start .hero > div > p').textContent=TH.intro;
  const e=$('#start .earth');e.style.background=TH.earth;e.style.boxShadow=`0 0 120px ${TH.earthGlow}`;e.innerHTML=TH.earthL.map(([t,l,tp])=>`<i style="left:${l}%;top:${tp}%">${t}</i>`).join('');
  $('#temp').textContent=TH.surfT;
- if(WORLD>0&&S.time<1)$('#savednote').textContent='Il portale ti ha portato in una nuova epoca: si ricomincia da capo!';
- const um=new URLSearchParams(location.search).get('mondo');if(um!==null&&(um|0)!==WORLD&&THEMES[um|0])$('#savednote').textContent=`Attenzione: l'invito è per il mondo «${THEMES[um|0].title}», ma tu sei in «${TH.title}». Per giocare insieme dovete essere nello stesso mondo.`}
+ if(WORLD>0&&S.time<1)$('#savednote').textContent='Il portale ti ha portato in una nuova epoca: si ricomincia da capo!';}
 function makeFly(kind){const g=new THREE.Group();
   if(kind==='dragon'){const f=flyer('dragon');f.g.rotation.y=Math.PI;g.add(f.g);f.wings.forEach((w,i)=>flyWings.push({p:w,s:i?1:-1,f:2.6,o:0}))}
   else{const k=kind==='pteros'?'ptero':'ibis',n=k==='ptero'?5:9;for(let i=0;i<n;i++){const f=flyer(k),row=Math.ceil(i/2),side=i%2?1:-1;f.g.position.set(side*row*2.4,(Math.random()-.5)*.8,row*2.6);f.g.rotation.y=Math.PI;f.g.scale.setScalar(k==='ptero'?1.5:2.2);g.add(f.g);
@@ -1580,12 +1589,20 @@ function makePortal(){if(portal)return;portal=new THREE.Group();portal.position.
   let ch=false;for(let y=2;y<=4;y++)for(let z=16;z<=18;z++)for(let x=16;x<=18;x++){const i=I(x,y,z);if(world[i]===9){world[i]=0;mined.add(i);if(typeof mpMark==='function')mpMark(i);ch=true}}
   if(ch)buildChunk(0)}
 let traveling=false;
-function travel(){if(traveling)return;traveling=true;window.__trav=true;const nx=(WORLD+1)%THEMES.length;mouseDown=false;
+function travel(){if(traveling)return;traveling=true;const nx=(WORLD+1)%THEMES.length;mouseDown=false;
   const f=$('#fade');f.style.transition='opacity 1.3s';f.style.background='#f4e8ff';f.style.opacity=1;toast('Viaggio nel tempo…','#d6a8ff');
   [400,600,900,1300,1800,2400].forEach((q,i)=>setTimeout(()=>blip(q,.5,'sine',.08,q*1.5),i*140));shake=Math.max(shake,.5);
-  try{localStorage.setItem(KEY,JSON.stringify({world:nx,tnt:1,jet:0,money:0,drill:0,bagLv:0,shield:0,bag:{},time:0,won:false,ret:null,maxD:0,pos:null,mined:[],trips:(S.trips||0)+1}))}catch(e){}
+  try{save();window.__trav=true;if(nx===0)THEMES.forEach((_,i)=>localStorage.removeItem(skey(i)));localStorage.setItem(MKEY,nx);if(!localStorage.getItem(skey(nx)))localStorage.setItem(skey(nx),JSON.stringify({world:nx,tnt:1,jet:0,money:0,drill:0,bagLv:0,shield:0,bag:{},time:0,won:false,ret:null,maxD:0,pos:null,mined:[]}))}catch(e){}
   setTimeout(()=>{try{if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}location.reload()},1500)}
 $('#winportal').onclick=travel;
+function goWorld(w){if(w===WORLD)return;try{save();window.__trav=true;localStorage.setItem(MKEY,w)}catch(e){}location.reload()}
+{const st=document.createElement('style');st.textContent='.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0 4px;max-width:560px}.worlds button{font:15px "Lilita One",sans-serif;color:#fff;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:12px;padding:8px 6px;cursor:pointer;line-height:1.15}.worlds button small{display:block;font:12px sans-serif;opacity:.75;margin-top:3px}.worlds button.cur{border-color:#ffd23f;background:rgba(255,210,63,.18)}.wtitle{font:16px "Lilita One",sans-serif;margin-top:14px;opacity:.9}';document.head.appendChild(st);
+ const has=i=>{try{const j=JSON.parse(localStorage.getItem(skey(i)));return j&&(j.time>1||(j.mined&&j.mined.length))}catch(e){return false}};
+ const box=document.createElement('div');box.innerHTML='<div class="wtitle">Scegli il mondo</div><div class="worlds">'+THEMES.map((t,i)=>`<button data-w="${i}" class="${i===WORLD?'cur':''}">${i+1}. ${t.title}<small>${i===WORLD?'mondo attuale':has(i)?'continua la partita':'nuova partita'}</small></button>`).join('')+'</div>';
+ const row=$('#play').parentNode;row.parentNode.insertBefore(box,row.nextSibling);
+ const ctl=document.querySelector('#start .ctrl');if(ctl)box.parentNode.insertBefore(ctl,box.nextSibling);
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)goWorld(+b.dataset.w)});
+ const um=new URLSearchParams(location.search).get('mondo');if(um!==null&&(um|0)!==WORLD&&THEMES[um|0]){const n=$('#savednote');n.innerHTML='';n.append(`L'invito è per il mondo «${THEMES[um|0].title}», ma tu sei in «${TH.title}». `);const b=document.createElement('button');b.className='btn b';b.style.cssText='font-size:15px;padding:6px 12px;min-height:0;margin-top:6px';b.textContent='Vai al mondo del tuo amico';b.onclick=()=>goWorld(um|0);n.append(b)}}
 if(S.won)makePortal();
 function worldTick(dt){const t=performance.now()/1000;
   if(ship&&ship.visible)for(const w of flyWings)w.p.rotation.z=w.s*Math.sin(t*w.f+w.o)*.65;
@@ -1600,6 +1617,7 @@ function worldTick(dt){const t=performance.now()/1000;
     if(playing&&!paused&&!winOpen&&!shopOpen){if(dd<1.5)travel();else if(dd<60&&t-portalHint>12){portalHint=t;toast(TH.next?'Entra nel portale per viaggiare nel tempo!':'Entra nel portale per ricominciare il viaggio','#d6a8ff')}}
     if(dd<600&&Math.random()<dt*14)burst(17.5+(Math.random()-.5)*2.4,3.5+(Math.random()-.5)*2.4,17.5+(Math.random()-.5)*2.4,0xc080ff,1,.2,{glow:3,speed:1,life:1,grav:-1,size:.4})}}
 
+if(!window.__errs.length){$('#play').disabled=false;$('#play').textContent='Gioca'}
 requestAnimationFrame(loop);
 }
 </script>
