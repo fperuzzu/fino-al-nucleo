@@ -45,6 +45,7 @@ main{display:grid;min-height:100vh}
 .alt{border:2px solid var(--ink);font-weight:800;min-height:48px;padding:9px 16px;border-radius:14px}
 .fondo{position:sticky;bottom:0;background:var(--panel);padding-block:10px;z-index:2;margin-bottom:-10px}
 .tasti{display:flex;gap:8px;align-items:center}.tasti .alt{white-space:nowrap}.ic{width:48px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ripeti{justify-self:center;display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px;padding:4px 12px;color:var(--mute)}.ripeti svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .aiuto{background:var(--panel);border-radius:14px;padding:12px 16px;width:100%;font-weight:600}
 @media(max-width:679px){.tasti .alt{font-size:15px;padding-inline:11px}.tasti .ic{padding:0}}
 .link{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:4px 0}
@@ -101,7 +102,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:9px}legend{font-weight:800
 <script>addEventListener("error",function(e){if(e.message&&!document.querySelector("#panel>div").firstChild)document.querySelector("#panel>div").textContent="Il gioco non si è avviato: "+e.message+" (riga "+e.lineno+")"})</script>
 <main>
  <section class="lato" aria-label="Tabellone">
-  <div class="testa"><h1>Giro di Hit</h1><div class="tasti"><button class="alt" id="esci" hidden>Nuova partita</button><button class="alt ic" id="pieno" aria-label="Tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pienod" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div></div>
+  <div class="testa"><h1>Giro di Hit</h1><div class="tasti"><button class="alt" id="esci" hidden>Nuova partita</button><button class="alt ic" id="muta" aria-label="Voce guida" aria-pressed="true" title="Voce guida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path id="mutad" d="M16 9a4 4 0 0 1 0 6M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="alt ic" id="pieno" aria-label="Tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pienod" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div></div>
   <p class="aiuto" id="aiuto" role="status" hidden>Su iPhone si fa così: in Safari tocca Condividi, poi “Aggiungi alla schermata Home”. Apri il gioco dalla nuova icona e lo vedrai a tutto schermo.</p>
   <svg id="board" viewBox="0 0 1060 1000" role="img" aria-label="Tabellone a forma di disco: le pedine seguono il solco fino al centro"></svg>
  </section>
@@ -1191,7 +1192,7 @@ function pedine(){
 const suona=on=>{const b=$('.braccio'),l=$('.lab');if(b)b.style.transform=on?'rotate(17deg)':'';if(l)l.classList.toggle('on',on)};
 
 /* ---------- stato ---------- */
-const base=()=>({fase:'setup',teams:[{m:'cassetta',n:MAS.cassetta[0],pos:0},{m:'microfono',n:MAS.microfono[0],pos:0}],turno:0,len:28,tempo:15,gen:Object.keys(GEN),dec:DEC.map(d=>d[0]),dj:false,pick:{},id:null,usati:[],vista:false,ris:{},prima:null,vince:null});
+const base=()=>({fase:'setup',teams:[{m:'cassetta',n:MAS.cassetta[0],pos:0},{m:'microfono',n:MAS.microfono[0],pos:0}],turno:0,len:28,tempo:15,gen:Object.keys(GEN),dec:DEC.map(d=>d[0]),dj:false,pick:{},id:null,usati:[],vista:false,ris:{},prima:null,vince:null,voce:true,dette:{}});
 let S=base(),G={st:'pronto'},rete=null,muto='',conf=0,tick=0,mosso=false;
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const T=()=>S.teams[S.turno],song=()=>byId.get(S.id),dj=()=>S.dj||rete===false;
@@ -1240,6 +1241,63 @@ function conta(st,dur,poi){clearInterval(tick);const mio=G={st,dur,fine:performa
   if(r<=0){clearInterval(tick);poi()}},100)}
 const scaduto=()=>{G={st:'scaduto'};bip(180,.5,.2);bip(140,.6,.2,.25);disegna()};
 
+/* ---------- voce guida ---------- */
+const sy='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?window.speechSynthesis:null;
+let coda=[],parla=false,giro=0,vivo=null,cane=0,sbloccata=false,detta='',accoda=false;
+const voceDi=l=>{const v=sy.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l.slice(0,2)));
+ return v.find(v=>/premium|enhanced|migliorat|natural/i.test(v.name))||v.find(v=>/google|alice|federica|emma|elsa|samantha|daniel|m[oó]nica|paulina/i.test(v.name))||v.find(v=>v.default)||v[0]};
+function pompa(){
+ if(parla||!coda.length)return;
+ const [t,l]=coda.shift(),mio=giro,u=vivo=new SpeechSynthesisUtterance(t);u.lang=l||'it-IT';const v=voceDi(u.lang);if(v)u.voice=v;u.rate=1.02;parla=true;
+ const poi=()=>{if(mio!==giro)return;giro++;clearTimeout(cane);parla=false;pompa()};
+ u.onend=u.onerror=poi;clearTimeout(cane);cane=setTimeout(poi,2500+t.length*130);sy.speak(u);
+}
+function zitta(){giro++;coda=[];parla=false;clearTimeout(cane);if(sy&&(sy.speaking||sy.pending))sy.cancel()}
+function di(frasi,dopo){ // frasi: testo italiano, oppure [testo, lingua]
+ if(!sy||!S.voce||!sbloccata)return;
+ if(!dopo)zitta();
+ coda.push(...frasi.filter(Boolean).map(f=>Array.isArray(f)?f:[f,'it-IT']));setTimeout(pompa,dopo?0:90);
+}
+const ITA=/Vasco|Ligabue|Litfiba|Subsonica|Afterhours|Prozac|Pinguini/,ITT=/^(Torna a casa|Morirò|Zitti|Dolce vita|Volare)/,FRA=/^(Voyage voyage|L'amour toujours)/,ING=/^(The Girl|Soul Bossa|Black Magic|Conga|Rhythm|Dr\. Beat|Mambo No|Smooth|Livin|Whenever|Hips|Sway|Watermelon|Bang Bang|Copacabana|Day-O|I Know|Tequila|El Condor)/;
+const lingua=s=>FRA.test(s.t)?'fr-FR':['cla','pit','rap'].includes(s.g)||ITA.test(s.a)||ITT.test(s.t)?'it-IT':s.g==='lat'&&!ING.test(s.t)?'es-ES':'en-US';
+const pul=(x,l)=>x.replace(/\s*\([^)]*\)\s*/g,' ').replace(/[#]/g,'').replace(/^883$/,'otto otto tre').replace(/AC\/DC/,'A C D C').replace(/2Pac/,'Tupac').replace(/\s*&\s*/g,l==='en-US'?' and ':l==='es-ES'?' y ':' e ').trim()||x;
+const chiave=()=>S.fase+'/'+(S.fase==='gioco'?G.st:S.fase==='segreto'?S.vista:S.fase==='scelta'?S.turno:'')+'/'+S.id;
+function testo(F){ // F: spiegazione completa (la prima volta, o quando si chiede di ripetere)
+ const k=kind(),n=T().n,s=song(),suo=k==='canta'||k==='mima',av=dj()||suo?'pescate la canzone':'fate partire la musica';
+ if(S.fase==='scelta')return [`Tocca a ${n}.`,...({
+  ascolto:F?['Scegliete genere, anni e difficoltà.',`Poi ${av}.`,'Più è difficile, più caselle vale.']:[`Scegliete e ${av}.`],
+  sfida:F?['Siete su Tutti contro tutti.',`Scegliete e ${av}.`,'Ascoltano tutte le squadre, e risponde chi si prenota per primo.']:['Tutti contro tutti: risponde chi si prenota per primo.'],
+  doppio:F?['Siete sul Disco doppio: stavolta tutto vale il doppio.',`Scegliete e ${av}.`]:['Disco doppio: tutto vale il doppio.'],
+  canta:F?['Siete su Canta tu.','Scegliete e pescate la canzone.','Poi uno di voi la canticchia, e gli altri indovinano.']:['Canta tu. Scegliete e pescate la canzone.'],
+  mima:F?['Siete su Mima il titolo.','Scegliete e pescate la canzone.','Poi uno di voi mima il titolo, e gli altri indovinano.']:['Mima il titolo. Scegliete e pescate la canzone.'],
+  finale:F?['Siete alla Hit finale!','Genere e anni, adesso, li scelgono gli avversari.','Se indovinate il titolo, avete vinto.']:['Hit finale: scelgono gli avversari.']})[k]];
+ if(S.fase==='segreto')return !S.vista?[suo?`Passate il telefono a chi ${k==='canta'?'canta':'mima'}.`:'Passate il telefono a un avversario.',suo?'Gli altri della squadra non guardino.':`${n}, non guardate.`]
+  :k==='canta'?['Leggi il titolo in silenzio.',F&&'Canticchia la melodia, senza dire le parole del titolo.','Quando vuoi iniziare, fai partire il tempo.']
+  :k==='mima'?['Leggi il titolo in silenzio.',F&&'Solo gesti: niente parole e niente suoni.','Quando vuoi iniziare, fai partire il tempo.']
+  :[F&&'Metti la canzone da un altro telefono, oppure canticchiala.','Poi fai partire il tempo.'];
+ if(S.fase==='gioco')return ({
+  risposta:[k==='sfida'?'Chi si prenota per primo?':'Che canzone è?',F&&`Avete ${S.tempo} secondi.`],
+  attesa:['Che canzone è?',F&&'Quando avete risposto, svelate la canzone.'],
+  prova:[suo?'Via! Avete sessanta secondi.':'Via al tempo!'],
+  scaduto:['Tempo scaduto! Svelate la canzone.'],
+  errore:['Questa canzone non si apre. Pescatene un’altra.']})[G.st]||[];
+ if(S.fase==='esito'){const l=lingua(s);return ['Era',[pul(s.t,l),l],'di',[pul(s.a,l),l],`del ${s.y}.`,
+  ...(k==='finale'?['Avete indovinato il titolo?']:k==='sfida'?(F?['Toccate chi ha risposto per primo, e poi che cosa ha indovinato.','Alla fine, premete il pulsante in basso.']:['Chi ha risposto per primo?'])
+  :F?[`${n}, toccate quello che avete indovinato.`,'Se manca il titolo, un’altra squadra può rubarlo.','Alla fine, premete il pulsante in basso.']:['Che cosa avete indovinato?'])]}
+ if(S.fase==='fine')return [`${S.teams[S.vince].n}, avete vinto! Complimenti!`];
+ return ['Ciao! Vi dico io che cosa fare, un passo alla volta.','Scrivete i nomi delle squadre, poi premete Cominciate a giocare.'];
+}
+function guida(){
+ const c=chiave();if(c===detta)return;detta=c;
+ if(S.fase==='setup')return zitta();
+ if(S.fase==='gioco'&&['musica','carica','pronto'].includes(G.st))return zitta();
+ const tag=S.fase+(S.fase==='gioco'?G.st:S.fase==='segreto'?kind()+S.vista:S.fase==='scelta'?kind():kind()==='sfida'?'sfida':''),F=!S.dette[tag];
+ if(sbloccata&&S.voce&&sy)S.dette[tag]=1;
+ di(testo(F),accoda);accoda=false;
+}
+const iconaVoce=()=>{const b=$('#muta');b.hidden=!sy;b.setAttribute('aria-pressed',!!S.voce);b.title=S.voce?'Voce guida accesa':'Voce guida spenta';$('#mutad').setAttribute('d',S.voce?'M16 9a4 4 0 0 1 0 6M18.8 6a8.5 8.5 0 0 1 0 12':'M16 9.5l5 5M21 9.5l-5 5')};
+function sblocca(){if(sbloccata||!sy)return;sbloccata=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='it-IT';sy.speak(u)}catch{}} // su iPhone la prima voce deve partire da un tocco
+
 /* ---------- schermate ---------- */
 const genBtn=(sel,pick)=>`<div class="gen">${Object.keys(GEN).filter(g=>!pick||S.gen.includes(g)).map(g=>`<button type="button" data-a="${pick?'g':'gs'}" data-v="${g}" aria-pressed="${sel(g)}" style="--c:${GEN[g][1]};--t:${GEN[g][2]}"${pick&&!nuove({g,k:S.pick.k,d:kind()==='finale'?2:0}).length?' disabled':''}>${esc(GEN[g][0])}</button>`).join('')}</div>`;
 const chip=(a,v,l,on,dis)=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"${dis?' disabled':''}>${l}</button>`;
@@ -1253,6 +1311,7 @@ setup(){
  <fieldset><legend>Anni in gioco</legend><div class="chips">${DEC.map(d=>chip('ks',d[0],d[1],S.dec.includes(d[0]))).join('')}</div></fieldset>
  <fieldset><legend>Lunghezza della partita</legend><div class="chips">${[[20,'Breve'],[28,'Media'],[36,'Lunga']].map(x=>chip('len',x[0],`${x[1]}, ${x[0]} caselle`,S.len===x[0])).join('')}</div></fieldset>
  <fieldset><legend>Tempo per rispondere</legend><div class="chips">${[[15,'15 secondi'],[30,'30 secondi'],[0,'Senza limite']].map(x=>chip('tempo',x[0],x[1],S.tempo===x[0])).join('')}</div></fieldset>
+ ${sy?`<fieldset><legend>Voce che spiega cosa fare</legend><div class="chips">${chip('voce','1','Accesa',S.voce)}${chip('voce','','Spenta',!S.voce)}</div></fieldset>`:''}
  <fieldset><legend>Chi mette la musica</legend>${rete===false?`<div class="box"><p><b>Fate voi da DJ.</b> ${muto==='csp'?'Questa pagina non può riprodurre brani. <a href="https://fperuzzu.github.io/fino-al-nucleo/giro-di-hit/" target="_blank" rel="noopener" style="color:inherit">Nella versione sul web</a> la musica parte da sola.':'Le anteprime non sono raggiungibili: controllate la connessione.'} A ogni turno un avversario vede il titolo e fa partire il brano da un altro telefono, oppure lo canticchia.</p>${muto==='csp'?'':'<button type="button" class="link" data-a="riprova" style="justify-self:start">Riprova la connessione</button>'}</div>`:`<div class="chips">${chip('dj','',rete?'Il gioco':'Il gioco (controllo in corso)',!S.dj)}${chip('dj','1','Un avversario fa il DJ',S.dj)}</div>`}</fieldset></div>
  <div class="fondo"><button type="button" class="cta" data-a="via!"${n<30?' disabled':''}>Cominciate a giocare</button><p class="nota cen" style="margin-top:8px">${n<30?'Aggiungete generi o anni: servono almeno 30 brani.':n+' brani in gioco'}</p></div>`},
 scelta(){
@@ -1305,9 +1364,11 @@ let ultima='';
 function disegna(){
  const f=document.activeElement,k=f&&pan.contains(f)?[f.id,f.dataset.a,f.dataset.v]:null;
  if(S.fase==='scelta'){rimescola();if(kind()==='finale')S.pick.d=2;pulisci()}
- pan.innerHTML=V[S.fase]();$('#esci').hidden=S.fase==='setup'||S.fase==='fine';
+ const zitto=S.fase==='setup'||S.fase==='fine'||S.fase==='gioco'&&['musica','carica','prova'].includes(G.st);
+ pan.innerHTML=V[S.fase]()+(sy&&S.voce&&!zitto?'<button type="button" class="ripeti" data-a="ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9a4 4 0 0 1 0 6M18.8 6a8.5 8.5 0 0 1 0 12"/></svg>Ripeti che cosa fare</button>':'');iconaVoce();$('#esci').hidden=S.fase==='setup'||S.fase==='fine';
  if(k){const e=k[0]?document.getElementById(k[0]):[...pan.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k[1]&&b.dataset.v===k[2]);e?.focus({preventScroll:true})}
  if(S.fase!==ultima){if(ultima&&innerWidth<680&&!mosso)$('#panel').scrollIntoView({block:'start'});else if(ultima&&innerWidth>=680)scrollTo(0,0);ultima=S.fase}
+ guida();
  salva();
 }
 function pesca(){
@@ -1319,6 +1380,7 @@ function pesca(){
 const aspetta=ms=>new Promise(r=>setTimeout(r,ms));
 async function segna(){
  const k=kind(),tot=conto();ferma();
+ if(!(k==='finale'&&S.ris.t)){const q=Object.entries(tot);di(q.length?q.map(([i,x])=>`${x===1?'Una casella':x+' caselle'} per ${S.teams[i].n}.`):['Nessuno avanza.']);accoda=true}
  S.prima=JSON.stringify({pos:S.teams.map(t=>t.pos),turno:S.turno,ris:S.ris,id:S.id,pick:S.pick});
  if(k==='finale'&&S.ris.t){S.vince=S.turno;S.fase='fine';disegna();[523,659,784,1047,1319].forEach((f,i)=>bip(f,.4,.18,i*.13));return}
  const arrivo=S.teams.map((t,i)=>Math.min(S.len,t.pos+(tot[i]||0))),da=S.teams.map(t=>t.pos);
@@ -1332,6 +1394,7 @@ async function segna(){
 }
 const alterna=(l,v)=>l.includes(v)?l.filter(x=>x!==v):[...l,v];
 const A={
+ voce(v){S.voce=!!v;detta=chiave();S.voce?di(testo(true)):zitta()},ripeti(){di(testo(true));return 1},
  gs(v){S.gen=alterna(S.gen,v)},ks(v){S.dec=alterna(S.dec,v)},len(v){S.len=+v;tabellone()},tempo(v){S.tempo=+v},dj(v){S.dj=!!v},riprova(){prova()},
  masc(v){const l=Object.keys(MAS),t=S.teams[v],o=t.m;let i=l.indexOf(o);do i=(i+1)%l.length;while(S.teams.some(x=>x!==t&&x.m===l[i]));if(t.n===MAS[o][0])t.n=MAS[l[i]][0];t.m=l[i];tabellone()},
  piu(){const m=Object.keys(MAS).find(m=>!S.teams.some(t=>t.m===m));S.teams.push({m,n:MAS[m][0],pos:0});tabellone()},
@@ -1344,15 +1407,17 @@ const A={
  play(){if(['canta','mima'].includes(kind())||dj())return A.parti();ascolta();return 1},
  bis(){S.bis=true;ascolta();return 1},fdj(){S.fase='segreto';S.vista=false},
  svela(){ferma();G={st:''};S.fase='esito';S.ris={}},
- async sente(){if(G.st==='riascolto'){ferma();G={st:''};return}const m=G={st:'riascolto'};suona(true);if(!au.src){au.src=MUTO;au.play().catch(()=>{})}const u=await prendi(song());if(G!==m)return 1;if(u){au.src=u;au.onended=()=>{suona(false);G={st:''};if(S.fase==='esito')disegna()};au.onerror=au.onended;au.play().catch(()=>{})}else{G={st:''};suona(false)}},
+ async sente(){zitta();if(G.st==='riascolto'){ferma();G={st:''};return}const m=G={st:'riascolto'};suona(true);if(!au.src){au.src=MUTO;au.play().catch(()=>{})}const u=await prendi(song());if(G!==m)return 1;if(u){au.src=u;au.onended=()=>{suona(false);G={st:''};if(S.fase==='esito')disegna()};au.onerror=au.onended;au.play().catch(()=>{})}else{G={st:''};suona(false)}},
  ris(v){S.ris[v]=!S.ris[v];if(v==='t'&&S.ris.t)S.ris.ruba=null},chi(v){S.ris.chi=+v},ruba(v){S.ris.ruba=v===''?null:+v},
  segna(){segna();return 1},
  annulla(){const p=JSON.parse(S.prima);p.pos.forEach((x,i)=>S.teams[i].pos=x);S.turno=p.turno;S.ris=p.ris;S.id=p.id;S.pick=p.pick;S.prima=null;S.fase='esito';G={st:''};pedine()},
- riv(){S.vince=null;S.turno=0;A['via!']()},nuova(){S.fase='setup';S.vince=null;S.teams.forEach(t=>t.pos=0);S.prima=null;tabellone()}};
+ riv(){S.vince=null;S.turno=0;A['via!']()},nuova(){zitta();S.dette={};S.fase='setup';S.vince=null;S.teams.forEach(t=>t.pos=0);S.prima=null;tabellone()}};
 function pulisci(){const p=S.pick,f=kind()==='finale'?2:0;if(p.g&&!nuove({g:p.g,d:f}).length)p.g='';if(p.k&&!nuove({g:p.g,k:p.k,d:f}).length)p.k='';if(!f&&p.d&&!nuove(p).length)p.d=0;if(f)p.d=2}
-pan.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||mosso)return;const r=A[b.dataset.a](b.dataset.v);if(r===1)return;if(r?.then)r.then(x=>x===1||disegna());disegna()});
+pan.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||mosso)return;sblocca();const r=A[b.dataset.a](b.dataset.v);if(r===1)return;if(r?.then)r.then(x=>x===1||disegna());disegna()});
 pan.addEventListener('input',e=>{const i=e.target.dataset?.i;if(i!=null){S.teams[i].n=e.target.value;salva()}});
 $('#esci').addEventListener('click',e=>{const b=e.currentTarget;if(!conf){conf=setTimeout(()=>{conf=0;b.textContent='Nuova partita'},3000);b.textContent='Confermi? Tocca ancora';return}clearTimeout(conf);conf=0;b.textContent='Nuova partita';ferma();G={st:'pronto'};A.nuova();disegna()});
+$('#muta').addEventListener('click',()=>{sblocca();S.voce=!S.voce;detta=chiave();const muto=S.fase==='gioco'&&['musica','carica'].includes(G.st);S.voce&&!muto?di(testo(true)):zitta();disegna()});
+addEventListener('pagehide',zitta);
 const pieno=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const daHome=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 if(daHome())$('#pieno').hidden=true;
@@ -1364,7 +1429,7 @@ function avvia(d){
  let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(v&&V[v.fase]&&Array.isArray(v.teams)&&v.teams.length>1&&v.teams.every(t=>MAS[t.m]))S={...base(),...v};
  if(S.id&&!byId.has(S.id)&&!['setup','scelta'].includes(S.fase))S.fase='scelta';
- S.vista=false;G={st:S.fase==='gioco'?'pronto':''};
+ S.vista=false;G={st:S.fase==='gioco'?'pronto':''};detta=chiave();
  tabellone();disegna();prova();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
